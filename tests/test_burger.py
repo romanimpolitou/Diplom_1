@@ -8,9 +8,13 @@ from burger import Burger
 class TestBurger:
 
 
-    def test_burger_init_sets_defaults(self): # Проверка инициализации: булка отсутствует, список ингредиентов пуст
+    
+    def test_burger_init_bun_is_none(self): # При инициализации булка по умолчанию равна None
         burger = Burger()
         assert burger.bun is None
+
+    def test_burger_init_ingredients_list_is_empty(self): # При инициализации список ингредиентов пустой
+        burger = Burger()
         assert len(burger.ingredients) == 0
 
     def test_set_buns_assigns_bun(self): # Проверка выбора булки
@@ -21,7 +25,7 @@ class TestBurger:
         burger.set_buns(mock_bun)
         assert burger.bun is mock_bun
 
-    def test_add_ingredient_appends_to_list(self): # Проверка добавления одного ингредиента
+    def test_add_ingredient_increases_ingredients_count_by_one(self): # После добавления одного ингредиента длина списка ингредиентов равна 1
         mock_ingredient = Mock()
         mock_ingredient.get_price.return_value = 120.0
         mock_ingredient.get_name.return_value = 'chicken'
@@ -29,6 +33,15 @@ class TestBurger:
         burger = Burger()
         burger.add_ingredient(mock_ingredient)
         assert len(burger.ingredients) == 1
+
+
+    def test_add_ingredient_appends_the_given_ingredient(self): # В список ингредиентов действительно добавляется именно тот объект, который передали
+        mock_ingredient = Mock()
+        mock_ingredient.get_price.return_value = 120.0
+        mock_ingredient.get_name.return_value = 'chicken'
+        mock_ingredient.get_type.return_value = 'FILLING'
+        burger = Burger()
+        burger.add_ingredient(mock_ingredient)
         assert burger.ingredients[0] is mock_ingredient
 
     @pytest.mark.parametrize("count", [1, 2, 5])
@@ -84,7 +97,25 @@ class TestBurger:
         (1, 0),
         (2, 0),
     ])
-    def test_move_ingredient_various_positions(self, from_idx, to_idx): # Проверка разных сценариев перемещения
+    def test_move_ingredient_changes_order(self, from_idx, to_idx):
+        burger = Burger()
+        ingredient1 = Mock()
+        ingredient2 = Mock()
+        ingredient3 = Mock()
+        burger.add_ingredient(ingredient1)
+        burger.add_ingredient(ingredient2)
+        burger.add_ingredient(ingredient3)
+        original_order = [ingredient1, ingredient2, ingredient3]
+        burger.move_ingredient(from_idx, to_idx)
+        assert burger.ingredients != original_order
+
+
+    @pytest.mark.parametrize("from_idx,to_idx", [
+        (0, 1),
+        (1, 0),
+        (2, 0),
+    ])
+    def test_move_ingredient_does_not_change_ingredients_count(self, from_idx, to_idx):
         burger = Burger()
         ingredient1 = Mock()
         ingredient2 = Mock()
@@ -93,7 +124,6 @@ class TestBurger:
         burger.add_ingredient(ingredient2)
         burger.add_ingredient(ingredient3)
         burger.move_ingredient(from_idx, to_idx)
-        assert burger.ingredients != [ingredient1, ingredient2, ingredient3]
         assert len(burger.ingredients) == 3
 
     def test_move_ingredient_invalid_source_index_raises(self): # Попытка перемещения по несуществующему индексу должна вызвать IndexError
@@ -132,10 +162,13 @@ class TestBurger:
         mock_bun.get_price.return_value = 100.0
         burger = Burger()
         burger.set_buns(mock_bun)
-        receipt = burger.get_receipt()
-        assert receipt.startswith("(==== Classic bun ====)\n")
-        assert "(==== Classic bun ====)\n" in receipt
-        assert "Price: " in receipt
+        expected_receipt = (
+            "(==== Classic bun ====)\n"
+            "(==== Classic bun ====)\n"
+            "\n"
+            "Price: 200.0"
+        )
+        assert burger.get_receipt() == expected_receipt
 
     
     def test_get_receipt_with_one_ingredient(self): # Проверка корректного чека с одним ингредиентом
