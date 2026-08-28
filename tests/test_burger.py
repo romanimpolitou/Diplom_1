@@ -77,11 +77,8 @@ class TestBurger:
     @pytest.mark.parametrize("index", [-1, 0, 100])
     def test_remove_ingredient_raises_index_error(self, index): # При попытке удалить по несуществующему индексу должен быть IndexError (негативный сценарий)
         burger = Burger()
-        try:
+        with pytest.raises(IndexError):
             burger.remove_ingredient(index)
-            assert False, f"Ожидался IndexError при index={index}, но исключение не возникло"
-        except IndexError:
-            assert True
 
     def test_move_ingredient_shifts_order(self): # Проверка перемещения: порядок элементов должен измениться
         ingredient1 = Mock()
@@ -131,11 +128,8 @@ class TestBurger:
 
     def test_move_ingredient_invalid_source_index_raises(self): # Попытка перемещения по несуществующему индексу должна вызвать IndexError
         burger = Burger()
-        try:
+        with pytest.raises(IndexError):
             burger.move_ingredient(5, 0)
-            assert False, "Ожидался IndexError, но исключение не возникло"
-        except IndexError:
-            assert True
         
 
     @pytest.mark.parametrize(
@@ -159,11 +153,8 @@ class TestBurger:
 
     def test_get_price_raises_attribute_error_if_bun_is_none(self): # Если булка не установлена, get_price должен упасть с AttributeError
         burger = Burger()
-        try:
+        with pytest.raises(AttributeError):
             burger.get_price()
-            assert False, "Ожидался AttributeError, но исключение не возникло"
-        except AttributeError:
-            assert True
 
 
     def test_get_receipt_without_ingredients(self): # Проверка корректного чека без ингредиентов
