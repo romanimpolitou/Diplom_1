@@ -51,16 +51,7 @@ class TestBurger:
         mock_ingredient.get_name.return_value = 'chicken'
         mock_ingredient.get_price.return_value = 120.0
         burger = Burger()
-        if count == 1:
-            burger.add_ingredient(mock_ingredient)
-        elif count == 2:
-            burger.add_ingredient(mock_ingredient)
-            burger.add_ingredient(mock_ingredient)
-        elif count == 5:
-            burger.add_ingredient(mock_ingredient)
-            burger.add_ingredient(mock_ingredient)
-            burger.add_ingredient(mock_ingredient)
-            burger.add_ingredient(mock_ingredient)
+        for _ in range(count):
             burger.add_ingredient(mock_ingredient)
         assert len(burger.ingredients) == count
 
